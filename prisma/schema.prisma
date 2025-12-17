@@ -1,0 +1,88 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../dev.db"
+}
+
+model Usuario {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relacionamentos
+  polls     Poll[]   @relation("PollCreator")
+  votes     Vote[]
+}
+
+model Poll {
+  id            String      @id @default(uuid())
+  title         String
+  description   String?
+  visibility    String      @default("PUBLIC") // PUBLIC ou PRIVATE
+  status        String      @default("OPEN")   // OPEN, CLOSED
+  startAt       DateTime    @default(now())
+  endAt         DateTime? 
+  expectedVotes Int?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  // Relacionamentos
+  creatorId     String
+  creator       Usuario     @relation("PollCreator", fields: [creatorId], references: [id])
+  options       Option[]
+  votes         Vote[]
+  categories    PollCategory[]
+}
+
+model Option {
+  id        String   @id @default(uuid())
+  text      String
+  createdAt DateTime @default(now())
+
+  // Relacionamentos
+  pollId    String
+  poll      Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes     Vote[]
+}
+
+model Vote {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  // Relacionamentos
+  userId    String
+  user      Usuario  @relation(fields: [userId], references: [id])
+  pollId    String
+  poll      Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  optionId  String
+  option    Option   @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  // Constraint: um usuário só pode votar uma vez por enquete
+  @@unique([userId, pollId])
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  polls     PollCategory[]
+}
+
+model PollCategory {
+  pollId     String
+  categoryId String
+  poll       Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([pollId, categoryId])
+}

@@ -1,0 +1,33 @@
+{
+  "name": "api-enquetes",
+  "version": "1.0.0",
+  "description": "API REST de Enquetes com Clean Architecture e DDD",
+  "main": "src/app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "test": "NODE_OPTIONS='--experimental-vm-modules --experimental-specifier-resolution=node' jest",
+    "migrate": "npx prisma migrate dev",
+    "migrate:reset": "npx prisma migrate reset",
+    "db:seed": "node prisma/seed.js",
+    "prisma:generate": "npx prisma generate",
+    "prisma:studio": "npx prisma studio"
+  },
+  "keywords": ["api", "enquetes", "polls", "nodejs", "express", "prisma"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "5.9.1",
+    "cross-env": "^10.1.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.9.8",
+    "prisma": "5.9.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "jest": "29.7.0"
+  }
+}
